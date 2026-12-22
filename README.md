@@ -1,49 +1,216 @@
-# project-API-REST .....
+# REST API – Training School Management
 
-project-API-REST: Training School
+This project consists of designing and developing a complete REST API.
 
-A REST API built in pairs with Node.js, Express, Prisma 6 and PostgreSQL.
+The API allows the management of different resources within a training school using Node.js, Express.js, Prisma, and PostgreSQL.
 
-Installation
+It provides CRUD operations (Create, Read, Update, Delete) to create, retrieve, update, and delete different resources.
 
-Requirements: Node.js, and PostgreSQL running.
+## Technologies Used
 
-Install the dependencies: npm install
-Create a .env file at the root of the project:
-DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/ecole?schema=public"
+| Technology | Description |
+|---|---|
+| Node.js | JavaScript runtime environment |
+| Express.js | Backend framework for building the API |
+| Prisma ORM | ORM for database management |
+| PostgreSQL | Relational database management system |
+| JavaScript | Programming language |
+| Git | Version control system |
+| GitHub | Repository hosting and collaboration |
+| Postman / Thunder Client | API endpoint testing tools |
 
-Symbols in the password must be encoded (@ becomes %40, # becomes %23).
+## Project Structure
 
-Apply the migrations: npx prisma migrate dev
-Start the server: npm run dev, then open http://localhost:3000/
+```text
+project-API-REST/
+│
+├── middlewares/
+│   └── errorHandler.js
+│
+├── routes/
+│   ├── formations.js
+│   ├── sessions.js
+│   └── ...
+│
+├── prisma/
+│   ├── schema.prisma
+│   └── migrations/
+│
+├── prisma.js
+├── server.js
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── README.md
+```
 
-If npx prisma shows nothing, use node node_modules/prisma/build/index.js instead.
+## Installation
 
-Data model
-A formation (course) has many sessions.
-A formateur (trainer) runs many sessions.
-Students and sessions are many-to-many, through the Inscription (enrolment) junction table.
-An enrolment has many evaluations (grades).
-Who owns what
-Resource    Owner    Endpoints
-1    etudiants    Laila    GET, POST /etudiants ; GET, PATCH, DELETE /etudiants/:id
-2    inscriptions    Safa    GET, POST /inscriptions ; GET, PATCH, DELETE /inscriptions/:id
-3    evaluations    Laila    GET, POST /evaluations ; GET, PATCH, DELETE /evaluations/:id
-4    formateurs    Laila    GET, POST /formateurs ; GET, PATCH, DELETE /formateurs/:id
-5    formations    Safa    GET, POST /formations ; GET, PATCH, DELETE /formations/:id
-6    sessions    Safa    GET, POST /sessions ; GET, PATCH, DELETE /sessions/:id
-Filtering
-GET /etudiants?nom=Ben (by last name)
-GET /formations?titre=Node (by title)
-Status codes
-Code    Meaning
-200    OK
-201    Created
-400    Invalid data
-404    Not found
-Example
+### 1. Clone the Repository
 
-POST /formations
+```bash
+git clone https://github.com/laila-create/project-API-REST.git
+```
 
-json
-{ "titre": "Node.js", "duree": 40 }
+### 2. Navigate to the Project Directory
+
+```bash
+cd project-API-REST
+```
+
+### 3. Install Dependencies
+
+```bash
+npm install
+```
+
+## Configuration
+
+### 1. Configure Environment Variables
+
+Create a `.env` file in the root directory of the project.
+
+Add the following variables:
+
+```env
+PORT=3000
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/DATABASE_NAME?schema=public"
+```
+
+### 2. Security
+
+The `.env` file contains sensitive information.
+
+It should never be published to GitHub.
+
+Add the following entries to `.gitignore`:
+
+```gitignore
+node_modules/
+.env
+```
+
+## Database
+
+The database is managed using PostgreSQL and Prisma ORM.
+
+The database schema is defined in:
+
+```text
+prisma/schema.prisma
+```
+
+It contains the different models and their relationships.
+
+### Prisma Commands
+
+Apply database migrations:
+
+```bash
+npx prisma migrate dev
+```
+
+Generate Prisma Client:
+
+```bash
+npx prisma generate
+```
+
+Open Prisma Studio:
+
+```bash
+npx prisma studio
+```
+
+Migrations allow the database structure to stay synchronized with changes made to the Prisma schema.
+
+## Running the Server
+
+To start the server in development mode:
+
+```bash
+npm run dev
+```
+
+If no `dev` script is configured in `package.json`, use:
+
+```bash
+node server.js
+```
+
+Once the server is running, the API will be accessible at:
+
+```text
+http://localhost:3000
+```
+
+The port can be changed in the `.env` file.
+
+---
+
+## API Endpoints
+
+The API provides REST endpoints that allow CRUD operations on the different resources.
+
+### Formations
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| GET | `/formations` | Retrieve all formations |
+| POST | `/formations` | Create a new formation |
+| GET | `/formations/:id` | Retrieve a formation by ID |
+| PATCH | `/formations/:id` | Update a formation |
+| DELETE | `/formations/:id` | Delete a formation |
+
+### HTTP Status Codes
+
+| Code | Meaning | Usage |
+|---|---|---|
+| 200 | OK | Request successful |
+| 201 | Created | Resource successfully created |
+| 400 | Bad Request | Invalid data |
+| 404 | Not Found | Resource not found |
+
+---
+
+## Testing
+
+The API endpoints can be tested using:
+
+- Postman
+- Thunder Client
+- curl
+- `.http` files
+
+---
+
+## Work Distribution
+
+The project is developed by a team of two members.
+
+Each member is responsible for three resources.
+
+For each assigned resource, the responsible team member handles:
+
+- Prisma model definition.
+- CRUD routes.
+- Data validation.
+- Error handling.
+- Endpoint testing.
+
+### Resource Distribution
+
+| Resource | Responsible Member | Endpoints |
+|---|---|---|
+| Students (`etudiants`) | Laila | GET, POST, GET/:id, PATCH/:id, DELETE/:id |
+| Enrollments (`inscriptions`) | Safa | GET, POST, GET/:id, PATCH/:id, DELETE/:id |
+| Evaluations (`evaluations`) | Laila | GET, POST, GET/:id, PATCH/:id, DELETE/:id |
+| Trainers (`formateurs`) | Laila | GET, POST, GET/:id, PATCH/:id, DELETE/:id |
+| Training Programs (`formations`) | Safa | GET, POST, GET/:id, PATCH/:id, DELETE/:id |
+| Sessions (`sessions`) | Safa | GET, POST, GET/:id, PATCH/:id, DELETE/:id |
+
+---
+
+**Backend Development · REST API · Node.js · Express.js · Prisma · PostgreSQL**
