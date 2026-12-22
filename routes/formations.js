@@ -4,14 +4,24 @@ import prisma from "../prisma.js";
 
 const router = Router();
 
-// GET /formations (supports ?sort=prix)
+// GET /formations 
 router.get("/", async (req, res, next) => {
   try {
     const { sort } = req.query;
+
     const formations = await prisma.formation.findMany({
-      orderBy: sort === "prix" ? { prix: "asc" } : undefined,
-      include: { sessions: true },
+      orderBy:
+        sort === "duree"
+          ? { duree: "asc" }
+          : sort === "titre"
+          ? { titre: "asc" }
+          : undefined,
+
+      include: {
+        sessions: true,
+      },
     });
+
     res.status(200).json(formations);
   } catch (err) {
     next(err);
@@ -40,7 +50,7 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
-// POST /formations
+// POST 
 router.post("/", async (req, res, next) => {
   try {
     const { titre, description, dureeHeures, prix } = req.body;
@@ -62,7 +72,7 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-// PATCH /formations/:id
+// PATCH 
 router.patch("/:id", async (req, res, next) => {
   try {
     const id = Number(req.params.id);
@@ -80,7 +90,7 @@ router.patch("/:id", async (req, res, next) => {
   }
 });
 
-// DELETE /formations/:id
+// DELETE
 router.delete("/:id", async (req, res, next) => {
   try {
     const id = Number(req.params.id);
