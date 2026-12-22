@@ -28,12 +28,12 @@ router.get("/:id", (req, res, next) => {
 
 
 router.post("/", (req, res, next) => {
-  const { nom, email, specialite } = req.body;
-  if (!nom || !email || !specialite) {
+  const { nom, prenom, email, specialite } = req.body;
+  if (!nom || !prenom || !email || !specialite) {
     return res.status(400).json({ erreur: "Données invalides" });
   }
   prisma.formateur.create({
-    data: { nom, email, specialite },
+    data: { nom, prenom, email, specialite },
   })
     .then((formateur) => {
       res.status(201).json(formateur);
@@ -41,12 +41,12 @@ router.post("/", (req, res, next) => {
     .catch(next);
 });
 
-// Modification
+
 router.patch("/:id", (req, res, next) => {
-  const { nom, email, specialite } = req.body;
+  const { nom, prenom, email, specialite } = req.body;
   prisma.formateur.update({
     where: { id: Number(req.params.id) },
-    data: { nom, email, specialite },
+    data: { nom, prenom, email, specialite },
   })
     .then((formateur) => {
       res.json(formateur);
@@ -54,7 +54,7 @@ router.patch("/:id", (req, res, next) => {
     .catch(next);
 });
 
-// Suppression
+
 router.delete("/:id", (req, res, next) => {
   prisma.formateur.delete({
     where: { id: Number(req.params.id) },

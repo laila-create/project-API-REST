@@ -1,108 +1,74 @@
-
-import { Router } from "express";
+import express from "express";
 import prisma from "../prisma.js";
 
-const router = Router();
+const router = express.Router();
 
-// GET /formations 
-router.get("/", async (req, res, next) => {
-  try {
-    const { sort } = req.query;
-
-    const formations = await prisma.formation.findMany({
-      orderBy:
-        sort === "duree"
-          ? { duree: "asc" }
-          : sort === "titre"
-          ? { titre: "asc" }
-          : undefined,
-
-      include: {
-        sessions: true,
-      },
-    });
-
-    res.status(200).json(formations);
-  } catch (err) {
-    next(err);
-  }
+// List
+router.get("/", (req, res, next) => {
+  // Filtre : ?titre=...
+  prisma.formation.findMany({
+    where: { titre: { contains: req.query.titre } },
+  })
+    .then((liste) => {
+      res.json(liste);
+    })
+    .catch(next);
 });
 
-// GET /formations/:id
-router.get("/:id", async (req, res, next) => {
-  try {
-    const id = Number(req.params.id);
-    if (Number.isNaN(id)) {
-      return res.status(400).json({ error: "Invalid ID" });
-    }
 
-    const formation = await prisma.formation.findUnique({
-      where: { id },
-      include: { sessions: true },
-    });
-    if (!formation) {
-      return res.status(404).json({ error: "Formation not found" });
-    }
-
-    res.status(200).json(formation);
-  } catch (err) {
-    next(err);
-  }
+router.get("/:id", (req, res, next) => {
+  prisma.formation.findUnique({
+    where: { id: Number(req.params.id) },
+  })
+    .then((formation) => {
+      if (!formation) {
+        return res.status(404).json({ erreur: "Formation introuvable" });
+      }
+      res.json(formation);
+    })
+    .catch(next);
 });
 
-// POST 
-router.post("/", async (req, res, next) => {
-  try {
-    const { titre, description, dureeHeures, prix } = req.body;
-    if (!titre || !dureeHeures || prix === undefined) {
-      return res.status(400).json({ error: "titre, dureeHeures, and prix are required" });
-    }
 
-    const newFormation = await prisma.formation.create({
-      data: {
-        titre,
-        description: description || null,
-        dureeHeures: Number(dureeHeures),
-        prix: Number(prix),
-      },
-    });
-    res.status(201).json(newFormation);
-  } catch (err) {
-    next(err);
+router.post("/", (req, res, next) => {
+  const { titre, duree } = req.body;
+  if (!titre || !duree || duree < 0) {
+    return res.status(400).json({ erreur: "Données invalides" });
   }
+  prisma.formation.create({
+    data: { titre, duree },
+  })
+    .then((formation) => {
+      res.status(201).json(formation);
+    })
+    .catch(next);
 });
 
-// PATCH 
-router.patch("/:id", async (req, res, next) => {
-  try {
-    const id = Number(req.params.id);
-    if (Number.isNaN(id)) {
-      return res.status(400).json({ error: "Invalid ID" });
-    }
 
-    const updated = await prisma.formation.update({
-      where: { id },
-      data: req.body,
-    });
-    res.status(200).json(updated);
-  } catch (err) {
-    next(err);
+router.patch("/:id", (req, res, next) => {
+  const { titre, duree } = req.body;
+  if (duree < 0) {
+    return res.status(400).json({ erreur: "Données invalides" });
   }
+  prisma.formation.update({
+    where: { id: Number(req.params.id) },
+    data: { titre, duree },
+  })
+    .then((formation) => {
+      res.json(formation);
+    })
+    .catch(next);
 });
 
-// DELETE
-router.delete("/:id", async (req, res, next) => {
-  try {
-    const id = Number(req.params.id);
-    if (Number.isNaN(id)) {
-      return res.status(400).json({ error: "Invalid ID" });
-    }
 
-    await prisma.formation.delete({ where: { id } });
-    res.status(200).json({ message: "Formation deleted" });
-  } catch (err) {
-    next(err);
-  }
+router.delete("/:id", (req, res, next) => {
+  prisma.formation.delete({
+    where: { id: Number(req.params.id) },
+  })
+    .then(() => {
+      res.json({ message: "Suppression réussie" });
+    })
+    .catch(next);
 });
 
 export default router;
