@@ -30,8 +30,10 @@ project-API-REST/
 ├── routes/
 │   ├── formations.js
 │   ├── sessions.js
-│   └── ...
-│
+│   └── etudiants.js
+│   └── formateurs.js
+    └── inscriptions,js
+    └── evaluations.js
 ├── prisma/
 │   ├── schema.prisma
 │   └── migrations/
@@ -39,7 +41,6 @@ project-API-REST/
 ├── prisma.js
 ├── server.js
 ├── .env
-├── .env.example
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
@@ -164,16 +165,6 @@ The API provides REST endpoints that allow CRUD operations on the different reso
 | PATCH | `/formations/:id` | Update a formation |
 | DELETE | `/formations/:id` | Delete a formation |
 
-### HTTP Status Codes
-
-| Code | Meaning | Usage |
-|---|---|---|
-| 200 | OK | Request successful |
-| 201 | Created | Resource successfully created |
-| 400 | Bad Request | Invalid data |
-| 404 | Not Found | Resource not found |
-
----
 
 ## Testing
 
@@ -182,7 +173,6 @@ The API endpoints can be tested using:
 - Postman
 - Thunder Client
 - curl
-- `.http` files
 
 ---
 
