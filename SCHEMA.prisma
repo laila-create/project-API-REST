@@ -32,3 +32,32 @@ model Evaluation {
   inscription   Inscription @relation(fields: [inscriptionId], references: [id])
   inscriptionId Int
 }
+
+
+
+model Formateur {
+  id         Int       @id @default(autoincrement())
+  nom        String
+  prenom     String
+  email      String    @unique
+  specialite String
+  sessions   Session[]
+}
+
+model Formation {
+  id          Int       @id @default(autoincrement())
+  titre       String
+  duree       Int // en heures
+  sessions    Session[]
+}
+
+model Session {
+  id           Int           @id @default(autoincrement())
+  dateDebut    DateTime
+  dateFin      DateTime
+  formation    Formation     @relation(fields: [formationId], references: [id])
+  formationId  Int
+  formateur    Formateur     @relation(fields: [formateurId], references: [id])
+  formateurId  Int
+  inscriptions Inscription[]
+}
