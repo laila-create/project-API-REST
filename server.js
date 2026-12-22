@@ -2,10 +2,10 @@ import express from express;
 import "dotenv/config";
 import etudiantsRoutes  from './routes/etudiants.js';
 import formateursRoutes from './routes/formateurs.js';
-import formationRoutes from './routes/formations.js';
+import formationsRoutes from './routes/formations.js';
 import sessionsRoutes from './routes/sessions.js';
 import inscriptionsRoutes from './routes/inscriptions.js';
-import evaluationRoutes from './routes/evaluations.js';
+import evaluationsRoutes from './routes/evaluations.js';
 
 const app = express();
 app.use(express.json());
