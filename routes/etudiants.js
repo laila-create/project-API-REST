@@ -1,11 +1,11 @@
-const express = require("express");
-const prisma = require("../prisma");
+import express from "express";
+import prisma from "../prisma.js";
 
 const router = express.Router();
 
-// Liste
+// List
 router.get("/", (req, res, next) => {
-
+  // Filtre : ?nom=...
   prisma.etudiant.findMany({
     where: { nom: { contains: req.query.nom } },
   })
@@ -22,18 +22,18 @@ router.get("/:id", (req, res, next) => {
   })
     .then((etudiant) => {
       if (!etudiant) {
-        return res.status(404).json({ erreur: "student not found" });
+        return res.status(404).json({ erreur: "Étudiant introuvable" });
       }
       res.json(etudiant);
     })
     .catch(next);
 });
 
-// Création
+
 router.post("/", (req, res, next) => {
   const { nom, prenom, email } = req.body;
   if (!nom || !prenom || !email || !email.includes("@")) {
-    return res.status(400).json({ erreur: "Invalid data" });
+    return res.status(400).json({ erreur: "Données invalides" });
   }
   prisma.etudiant.create({
     data: { nom, prenom, email },
@@ -44,11 +44,11 @@ router.post("/", (req, res, next) => {
     .catch(next);
 });
 
-// Modification
+
 router.patch("/:id", (req, res, next) => {
   const { nom, prenom, email } = req.body;
   if (email && !email.includes("@")) {
-    return res.status(400).json({ erreur: "Invalid data" });
+    return res.status(400).json({ erreur: "Données invalides" });
   }
   prisma.etudiant.update({
     where: { id: Number(req.params.id) },
@@ -60,17 +60,14 @@ router.patch("/:id", (req, res, next) => {
     .catch(next);
 });
 
-// Suppression
 router.delete("/:id", (req, res, next) => {
   prisma.etudiant.delete({
     where: { id: Number(req.params.id) },
   })
     .then(() => {
-      res.json({ message: "Deletion successful" });
+      res.json({ message: "Suppression réussie" });
     })
     .catch(next);
 });
 
-
-export default  router;
-
+export default router;

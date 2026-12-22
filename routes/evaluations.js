@@ -1,9 +1,9 @@
-const express = require("express");
-const prisma = require("../prisma");
+import express from "express";
+import prisma from "../prisma.js";
 
 const router = express.Router();
 
-// Liste
+// List
 router.get("/", (req, res, next) => {
   prisma.evaluation.findMany()
     .then((liste) => {
@@ -12,25 +12,25 @@ router.get("/", (req, res, next) => {
     .catch(next);
 });
 
-// Détail
+
 router.get("/:id", (req, res, next) => {
   prisma.evaluation.findUnique({
     where: { id: Number(req.params.id) },
   })
     .then((evaluation) => {
       if (!evaluation) {
-        return res.status(404).json({ erreur: "Evaluation not found" });
+        return res.status(404).json({ erreur: "Évaluation introuvable" });
       }
       res.json(evaluation);
     })
     .catch(next);
 });
 
-// Crrate
+// Creat
 router.post("/", (req, res, next) => {
   const { note, inscriptionId } = req.body;
   if (note === undefined || note < 0 || note > 20 || !inscriptionId) {
-    return res.status(400).json({ erreur: "invalid date" });
+    return res.status(400).json({ erreur: "Données invalides" });
   }
   prisma.evaluation.create({
     data: { note, inscriptionId },
@@ -45,7 +45,7 @@ router.post("/", (req, res, next) => {
 router.patch("/:id", (req, res, next) => {
   const { note, inscriptionId } = req.body;
   if (note < 0 || note > 20) {
-    return res.status(400).json({ erreur: "invalid data" });
+    return res.status(400).json({ erreur: "Données invalides" });
   }
   prisma.evaluation.update({
     where: { id: Number(req.params.id) },
@@ -63,10 +63,9 @@ router.delete("/:id", (req, res, next) => {
     where: { id: Number(req.params.id) },
   })
     .then(() => {
-      res.json({ message: "Deletion successful" });
+      res.json({ message: "Suppression réussie" });
     })
     .catch(next);
 });
 
-
-export default  router;
+export default router;

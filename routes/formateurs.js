@@ -1,5 +1,5 @@
-const express = require("express");
-const prisma = require("../prisma");
+import express from "express";
+import prisma from "../prisma.js";
 
 const router = express.Router();
 
@@ -12,13 +12,14 @@ router.get("/", (req, res, next) => {
     .catch(next);
 });
 
+
 router.get("/:id", (req, res, next) => {
   prisma.formateur.findUnique({
     where: { id: Number(req.params.id) },
   })
     .then((formateur) => {
       if (!formateur) {
-        return res.status(404).json({ erreur: "Formateur not found" });
+        return res.status(404).json({ erreur: "Formateur introuvable" });
       }
       res.json(formateur);
     })
@@ -29,7 +30,7 @@ router.get("/:id", (req, res, next) => {
 router.post("/", (req, res, next) => {
   const { nom, email, specialite } = req.body;
   if (!nom || !email || !specialite) {
-    return res.status(400).json({ erreur: "invalid data" });
+    return res.status(400).json({ erreur: "Données invalides" });
   }
   prisma.formateur.create({
     data: { nom, email, specialite },
@@ -40,7 +41,7 @@ router.post("/", (req, res, next) => {
     .catch(next);
 });
 
-
+// Modification
 router.patch("/:id", (req, res, next) => {
   const { nom, email, specialite } = req.body;
   prisma.formateur.update({
@@ -53,16 +54,15 @@ router.patch("/:id", (req, res, next) => {
     .catch(next);
 });
 
-
+// Suppression
 router.delete("/:id", (req, res, next) => {
   prisma.formateur.delete({
     where: { id: Number(req.params.id) },
   })
     .then(() => {
-      res.json({ message: "Deletion successful" });
+      res.json({ message: "Suppression réussie" });
     })
     .catch(next);
 });
 
-
-export default  router;
+export default router;
